@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}{% block content %}
+<nav class="crumbs noprint"><a href="{% url 'menu' %}">Study options</a><span>/</span><b>Past papers</b></nav>
+<div class="doc-head"><div><h1>Past papers</h1><p>{{ s.chapter_title|default:'Unit' }} {{ s.chapter }}{% if s.topic != 'Whole unit' %} · {{ s.topic }}{% endif %}</p></div>
+ <div class="bar noprint"><a class="btn ghost" href="{% url 'menu' %}"><svg class="i"><use href="#i-back"/></svg>Back</a>
+ <button class="btn" type="button" onclick="window.print()"><svg class="i"><use href="#i-print"/></svg>Print</button></div></div>
+{% if n_papers %}<p class="note">Reading {{ n_papers }} uploaded past paper{{ n_papers|pluralize }} and counting how often questions on this topic repeat. The numbers come only from the papers that were uploaded.</p>
+{% elif web %}<p class="note">Searching the internet for FBISE (Federal Board) papers of Class {{ s.class }} {{ s.subject }}, then counting which questions on this topic repeat. This takes about a minute. Nothing needs to be uploaded.</p>
+{% else %}<div class="err" role="alert"><svg class="i"><use href="#i-alert"/></svg><span>Internet search needs a Gemini key, so this is only an AI estimate. Administrator: add a Gemini key in /admin/ → AI settings.</span></div>{% endif %}
+{% for c in sections %}
+<section class="card sec" data-id="{{ c.id }}" data-n="{{ c.n }}" data-auto="1">
+ <header class="sec-head"><div><h2>{{ c.title }}</h2></div><div class="bar noprint"><button class="btn ghost redo" type="button" hidden title="Read again"><svg class="i"><use href="#i-refresh"/></svg></button></div></header>
+ <article class="md study sec-body"></article>
+</section>{% endfor %}
+{{ cfg|json_script:"cfg" }}{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'core/progress.js' %}"></script>{% endblock %}

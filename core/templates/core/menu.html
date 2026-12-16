@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}{% block content %}
+<div class="menu">
+ <aside class="side">
+  <h1>Hi {{ s.name }}</h1>
+  <p style="color:var(--ink-2);margin:8px 0 0">Choose how you want to study this topic.</p>
+  <div class="meta">
+   <div class="kv"><span>Class</span><b>{{ s.class }}</b></div>
+   <div class="kv"><span>Subject</span><b>{{ s.subject }}</b></div>
+   <div class="kv"><span>Unit</span><b>{{ s.chapter }}{% if s.chapter_title %} – {{ s.chapter_title }}{% endif %}</b></div>
+   <div class="kv topic"><span>Topic</span><b>{{ s.topic }}</b></div>
+  </div>
+  <a class="btn ghost" href="{% url 'home' %}"><svg class="i"><use href="#i-back"/></svg>Change details</a>
+ </aside>
+ <section class="tools" aria-label="Study tools">
+  {% if mode %}<a class="tool" href="{% url 'study' %}"><span class="ic"><svg class="i"><use href="#i-notes"/></svg></span><span><h3>{{ info.0 }}</h3><p>{{ info.1 }}</p></span><span class="t">{{ info.2 }}</span></a>
+  {% else %}<a class="tool" href="{% url 'notes' %}" data-wait><span class="ic"><svg class="i"><use href="#i-notes"/></svg></span><span><h3>Notes</h3><p>Clear, organised notes on your topic.</p></span><span class="t">about 15 s</span></a>{% endif %}
+  <a class="tool n2" href="{% url 'quiz' %}" data-wait><span class="ic"><svg class="i"><use href="#i-quiz"/></svg></span><span><h3>Online quiz</h3><p>10 conceptual questions with instant marking.</p></span><span class="t">about 20 s</span></a>
+  <a class="tool n3" href="{% url 'worksheet' %}" data-wait><span class="ic"><svg class="i"><use href="#i-sheet"/></svg></span><span><h3>Worksheet</h3><p>10 MCQs and 5 short questions you can print.</p></span><span class="t">about 25 s</span></a>
+  <a class="tool n4" href="{% url 'concepts' %}" data-wait><span class="ic"><svg class="i"><use href="#i-idea"/></svg></span><span><h3>Conceptual questions</h3><p>Why and how questions with model answers.</p></span><span class="t">about 20 s</span></a>
+  <a class="tool n6" href="{% url 'qpaper_start' %}"><span class="ic"><svg class="i"><use href="#i-sheet"/></svg></span><span><h3>Question paper</h3><p>A full practice paper: 80 MCQs, 7 short and 3 long questions. Make it for a topic, a unit or the whole book (FBISE pattern).</p></span><span class="t">about 5 min</span></a>
+  <a class="tool n5" href="{% url 'papers' %}"><span class="ic"><svg class="i"><use href="#i-clock"/></svg></span><span><h3>Past papers</h3><p>See which questions of this topic repeat in past years and how often.{% if not papers %} <em>{% if web %}Federal Board papers are searched on the internet for you.{% else %}Add a Gemini key to search the internet: estimates only.{% endif %}</em>{% endif %}</p></span><span class="t">{% if papers %}{{ papers }} paper{{ papers|pluralize }}{% elif web %}web search{% else %}AI estimate{% endif %}</span></a>
+  <a class="tool chatbot" href="{% url 'chat' %}"><span class="ic"><svg class="i"><use href="#i-chat"/></svg></span><span><h3>Ask Study Buddy</h3><p>Chat about your book or anything else. Get explanations, examples and homework help.</p></span><span class="t">chat</span></a>
+ </section>
+</div>{% endblock %}

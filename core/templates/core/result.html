@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}{% block content %}
+<nav class="crumbs noprint"><a href="{% url 'menu' %}">Study options</a><span>/</span><b>{{ title }}</b></nav>
+<div class="doc-head"><div><h1>{{ title }}</h1><p>{{ s.topic }}</p></div>
+ {% if not error %}<div class="bar noprint">
+  <a class="btn ghost" href="{% url 'menu' %}"><svg class="i"><use href="#i-back"/></svg>Back</a>
+  <a class="btn ghost" href="?new=1" data-wait><svg class="i"><use href="#i-refresh"/></svg>Regenerate</a>
+  <button class="btn ghost" type="button" id="cp"><svg class="i"><use href="#i-copy"/></svg>Copy</button>
+  <button class="btn" type="button" onclick="window.print()"><svg class="i"><use href="#i-print"/></svg>Print</button></div>{% endif %}</div>
+<div class="card">
+{% if error %}<div class="err" role="alert"><svg class="i"><use href="#i-alert"/></svg><span>{{ error }}</span></div>
+ <div class="bar"><a class="btn" href="?new=1" data-wait>Try again</a><a class="btn ghost" href="{% url 'menu' %}">Back</a></div>
+{% else %}<article class="md" id="doc">{{ html|safe }}</article>{% endif %}</div>{% endblock %}
+{% block scripts %}<script>
+var cp=document.getElementById('cp');if(cp)cp.onclick=function(){navigator.clipboard.writeText(document.getElementById('doc').innerText).then(function(){cp.lastChild.textContent='Copied'})};
+</script>{% endblock %}

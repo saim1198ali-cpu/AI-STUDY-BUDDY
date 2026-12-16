@@ -1,0 +1,26 @@
+{% extends "core/base.html" %}{% block content %}
+<nav class="crumbs noprint"><a href="{% url 'menu' %}">Study options</a><span>/</span><b>{{ title }}</b></nav>
+<div class="doc-head"><div><h1>{{ title }}</h1><p>Unit {{ s.chapter }}{% if s.chapter_title %} – {{ s.chapter_title }}{% endif %}{% if s.topic != 'Whole unit' %} · {{ s.topic }}{% endif %}</p></div>
+ <div class="bar noprint">
+  <a class="btn ghost" href="{% url 'menu' %}"><svg class="i"><use href="#i-back"/></svg>Back</a>
+  {% if mode == 'maths' %}<button class="btn ghost" type="button" id="all"><svg class="i"><use href="#i-check"/></svg>Solve all exercises</button>{% endif %}
+  <button class="btn" type="button" onclick="window.print()"><svg class="i"><use href="#i-print"/></svg>Print</button></div></div>
+{% if not has_pages %}
+<div class="card"><div class="err" role="alert"><svg class="i"><use href="#i-alert"/></svg><span>No pages were found for this unit. Administrator: open the book in /admin/, fill the <b>Chapter map</b> (chapter number, title, first page) and run “Apply chapter map”.</span></div></div>
+{% else %}
+<p class="note noprint">Results appear one by one as the AI reads each page of your book. AI work can contain mistakes, so check important answers with your teacher.</p>
+{% for c in sections %}
+<section class="card sec" data-id="{{ c.id }}" data-n="{{ c.n }}" data-auto="{{ c.auto|yesno:'1,0' }}" data-open="{{ c.open|yesno:'1,0' }}" data-reload="{{ c.reload|yesno:'1,0' }}">
+ <header class="sec-head"><div><h2>{{ c.title }}</h2>{% if c.sub %}<span class="chip">{{ c.sub }}</span>{% endif %}</div>
+  <div class="bar noprint"><button class="btn ghost go" type="button">{% if c.auto %}Loading…{% else %}Solve this{% endif %}</button><button class="btn ghost redo" type="button" hidden title="Make a fresh answer"><svg class="i"><use href="#i-refresh"/></svg></button></div></header>
+ <article class="md study{% if rtl %} ur{% endif %} sec-body"></article>
+</section>{% empty %}<div class="card"><p>No exercise was found in this unit's text.</p></div>{% endfor %}
+{% if mode == 'maths' %}
+<section class="card noprint" id="custom"><h2>Exercise not listed or only half solved?</h2>
+ <p class="note">Type the PDF page numbers where the exercise is and the AI will solve every question on those pages (up to 8 pages).</p>
+ <form id="pgform" class="bar"><label>From page <input type="number" min="1" id="pa" required></label><label>to page <input type="number" min="1" id="pb" required></label><button class="btn" type="submit">Solve these pages</button></form>
+ <div id="extra"></div></section>
+{% endif %}
+{% endif %}{{ cfg|json_script:"cfg" }}{% endblock %}
+{% block scripts %}<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+{% load static %}<script src="{% static 'core/progress.js' %}"></script>{% endblock %}

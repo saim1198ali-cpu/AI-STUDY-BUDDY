@@ -1,0 +1,48 @@
+{% extends "core/base.html" %}{% block content %}
+<nav class="crumbs noprint"><a href="{% url 'menu' %}">Study options</a><span>/</span><b>Online quiz</b></nav>
+<div class="doc-head"><div><h1>Online quiz</h1><p>{{ s.topic }}</p></div></div>
+{% if error %}<div class="card"><div class="err" role="alert"><svg class="i"><use href="#i-alert"/></svg><span>{{ error }}</span></div>
+ <div class="bar"><a class="btn" href="" data-wait>Try again</a><a class="btn ghost" href="{% url 'menu' %}">Back</a></div></div>
+{% else %}
+<div class="card result" id="res" style="margin-bottom:18px">
+ <div class="ring" id="ring"><span id="pct">0%</span></div>
+ <div><h2 id="rt"></h2><p id="rs"></p>
+  <div class="bar"><a class="btn" href="" data-wait><svg class="i"><use href="#i-refresh"/></svg>New quiz</a><a class="btn ghost" href="{% url 'menu' %}">Back to options</a></div></div>
+</div>
+<div class="prog" id="prog"><div class="lbl"><span id="plabel">0 of 0 answered</span><span>Pick one answer for each question</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
+<div id="quiz"></div>
+<div class="submit-bar"><div class="bar"><button class="btn" id="sub" type="button"><svg class="i"><use href="#i-check"/></svg>Submit answers</button>
+ <a class="btn ghost" href="" data-wait>New quiz</a></div></div>
+{{ data|json_script:"qdata" }}
+{% endif %}{% endblock %}
+{% block scripts %}{% if data %}<script>
+const Q=JSON.parse(document.getElementById('qdata').textContent),box=document.getElementById('quiz'),L='ABCD';
+const fill=document.getElementById('fill'),plabel=document.getElementById('plabel');
+function answered(){return Q.filter((q,i)=>box.querySelector('input[name=q'+i+']:checked')).length}
+function upd(){const n=answered();plabel.textContent=n+' of '+Q.length+' answered';fill.style.width=(n/Q.length*100)+'%'}
+Q.forEach((q,i)=>{const c=document.createElement('section');c.className='qcard';
+ const t=document.createElement('div');t.className='qtext';
+ const num=document.createElement('span');num.className='qnum';num.textContent=i+1;
+ const tx=document.createElement('span');tx.textContent=q.q;t.append(num,tx);
+ const g=document.createElement('div');g.className='opts';g.setAttribute('role','radiogroup');
+ q.options.forEach((o,j)=>{const l=document.createElement('label');l.className='o';
+  l.innerHTML='<input type="radio" name="q'+i+'" value="'+j+'"><span class="lt">'+L[j]+'</span><span class="ot"></span>';
+  l.querySelector('.ot').textContent=o;g.append(l);});
+ const e=document.createElement('div');e.className='exp';e.innerHTML='<b>Why: </b>';e.append(document.createTextNode(q.explanation||''));
+ c.append(t,g,e);box.append(c);});
+box.addEventListener('change',upd);upd();
+document.getElementById('sub').onclick=function(){
+ const left=Q.length-answered();
+ if(left&&!confirm(left+' question(s) are not answered yet. Submit anyway?'))return;
+ let s=0;
+ Q.forEach((q,i)=>{const c=box.children[i],labs=c.querySelectorAll('.o'),p=c.querySelector('input:checked');
+  labs[q.answer].classList.add('good');
+  if(p){if(+p.value===q.answer)s++;else labs[+p.value].classList.add('bad');}
+  c.querySelectorAll('input').forEach(x=>x.disabled=true);c.querySelector('.exp').style.display='block';});
+ const pc=Math.round(s/Q.length*100);
+ document.getElementById('ring').style.setProperty('--p',pc);document.getElementById('pct').textContent=pc+'%';
+ document.getElementById('rt').textContent='You scored '+s+' out of '+Q.length;
+ document.getElementById('rs').textContent=pc>=80?'Excellent. You understand this topic well.':pc>=50?'Good effort. Read the explanations below to fix the gaps.':'Keep going. Read the explanations below, then take a new quiz.';
+ document.getElementById('res').style.display='flex';document.getElementById('prog').style.display='none';
+ document.querySelector('.submit-bar').style.display='none';box.classList.add('quiz-done');scrollTo({top:0,behavior:'smooth'});};
+</script>{% endif %}{% endblock %}

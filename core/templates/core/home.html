@@ -1,0 +1,40 @@
+{% extends "core/base.html" %}{% block full %}
+<section class="hero"><div class="wrap">
+ <div>
+  <h1>What are you studying today?</h1>
+  <p class="lead">Pick your class, subject and unit. Study Buddy reads your textbook and builds notes, quizzes and worksheets for exactly that topic.</p>
+  <ul class="feats">
+   <li><svg class="i"><use href="#i-notes"/></svg>Notes written from your own book, with page references</li>
+   <li><svg class="i"><use href="#i-quiz"/></svg>Quizzes that test understanding, with an explanation for every answer</li>
+   <li><svg class="i"><use href="#i-chat"/></svg>A tutor you can ask anything, in English or Urdu</li>
+  </ul>
+ </div>
+ <div class="card formcard">
+  <h2>Start a study session</h2><p class="sub">It takes five seconds.</p>
+  {% if error %}<div class="err" role="alert"><svg class="i"><use href="#i-alert"/></svg><span>{{ error }}</span></div>{% endif %}
+  {% if not catalog %}<div class="err" role="alert"><svg class="i"><use href="#i-alert"/></svg><span>No books yet. Ask your teacher or admin to upload a textbook first.</span></div>{% endif %}
+  <form method="post">{% csrf_token %}
+   <div class="field"><label for="nm">Your name</label><input id="nm" name="name" value="{{ post.name }}" autocomplete="given-name" required></div>
+   <div class="row2">
+    <div class="field"><label for="cl">Class</label><select name="class" id="cl" required></select></div>
+    <div class="field"><label for="sb">Subject</label><select name="subject" id="sb" required></select></div>
+   </div>
+   <div class="field"><label for="ch">Chapter or unit</label><select name="chapter" id="ch" required></select></div>
+   <div class="field"><label for="tp">Topic</label><input id="tp" name="topic" value="{{ post.topic }}" placeholder="For example: Software development life cycle" required>
+    <div class="hint">Use the full name of the topic, not an abbreviation, so it matches your book.</div></div>
+   <button class="btn big" type="submit">Continue</button>
+  </form>
+ </div>
+</div></section>
+{{ catalog|json_script:"cat" }}{% endblock %}
+{% block scripts %}<script>
+const cat=JSON.parse(document.getElementById('cat').textContent);
+const cl=document.getElementById('cl'),sb=document.getElementById('sb'),ch=document.getElementById('ch');
+function fill(sel,items,fmt){sel.innerHTML='';items.forEach(i=>{const o=document.createElement('option');
+ o.value=fmt?i[0]:i;o.textContent=fmt?fmt(i):i;sel.append(o);});}
+function onClass(){fill(sb,Object.keys(cat[cl.value]||{}));onSub();}
+function onSub(){const c=(cat[cl.value]||{})[sb.value]||[];fill(ch,c,i=>'Unit '+i[0]+(i[1]?' – '+i[1]:''));topicRule();}
+function topicRule(){const t=document.getElementById('tp'),k=/math|english|urdu|اردو/i.test(sb.value);t.required=!k;
+ t.placeholder=k?'Optional: leave empty for the whole unit, or write e.g. Exercise 1.2':'For example: Software development life cycle';}
+fill(cl,Object.keys(cat));cl.onchange=onClass;sb.onchange=onSub;onClass();
+</script>{% endblock %}

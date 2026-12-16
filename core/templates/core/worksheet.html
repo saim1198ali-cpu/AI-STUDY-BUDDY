@@ -1,0 +1,26 @@
+{% extends "core/base.html" %}{% block content %}
+<nav class="crumbs noprint"><a href="{% url 'menu' %}">Study options</a><span>/</span><b>Worksheet</b></nav>
+{% if error %}<div class="card"><div class="err" role="alert"><svg class="i"><use href="#i-alert"/></svg><span>{{ error }}</span></div>
+ <div class="bar"><a class="btn" href="" data-wait>Try again</a><a class="btn ghost" href="{% url 'menu' %}">Back</a></div></div>
+{% else %}
+<div class="bar noprint" style="justify-content:center;margin-bottom:18px">
+ <a class="btn ghost" href="{% url 'menu' %}"><svg class="i"><use href="#i-back"/></svg>Back</a>
+ <button class="btn ghost" type="button" id="tg"><svg class="i"><use href="#i-eye"/></svg><span>Show answers</span></button>
+ <a class="btn ghost" href="" data-wait><svg class="i"><use href="#i-refresh"/></svg>New worksheet</a>
+ <button class="btn" type="button" onclick="window.print()"><svg class="i"><use href="#i-print"/></svg>Print</button></div>
+<article class="paper hide-ans" id="ws">
+ <h1>{{ s.subject }} Worksheet</h1><p class="sub">{{ s.topic }}</p>
+ <div class="info"><div><span>Name</span>{{ s.name }}</div><div><span>Class</span>{{ s.class }}</div><div><span>Unit</span>{{ s.chapter }}</div><div><span>Marks</span>&nbsp;&nbsp;/ 20</div></div>
+ <h2>Section A: Multiple choice (10)</h2>
+ {% for q in data.mcqs %}<div class="wq"><b>{{ forloop.counter }}.</b> {{ q.q }}
+  {% for l, o in q.opts %}<div class="opt">({{ l }}) {{ o }}</div>{% endfor %}
+  <div class="ans"><b>Answer ({{ q.letter }}).</b> {{ q.explanation }}</div></div>{% endfor %}
+ <h2>Section B: Short questions (5)</h2>
+ {% for q in data.short %}<div class="wq"><b>{{ forloop.counter }}.</b> {{ q.q }}
+  <div class="ans"><b>Answer.</b> {{ q.answer }}</div>
+  <div class="lines noans"></div><div class="lines noans"></div></div>{% endfor %}
+</article>{% endif %}{% endblock %}
+{% block scripts %}<script>
+var tg=document.getElementById('tg');if(tg)tg.onclick=function(){var w=document.getElementById('ws');w.classList.toggle('hide-ans');
+ tg.querySelector('span').textContent=w.classList.contains('hide-ans')?'Show answers':'Hide answers'};
+</script>{% endblock %}

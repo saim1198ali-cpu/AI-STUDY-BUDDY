@@ -1,0 +1,95 @@
+{% extends "core/base.html" %}{% block content %}
+<style>
+/* Bubble-sheet question paper. Kept inside this page so it never depends on a cached app.css. */
+.paper.qpaper{max-width:980px}
+.qpaper .qsec{counter-reset:q}
+.qpaper .mcqwrap{overflow-x:auto;margin:0 0 8px}
+.qpaper table.omr{width:100%;min-width:760px;table-layout:fixed;border-collapse:collapse;font-size:.9rem;line-height:1.4;color:#111}
+.qpaper table.omr th,.qpaper table.omr td{border:1px solid #333;padding:12px 10px;vertical-align:middle;text-align:center;overflow-wrap:anywhere}
+.qpaper table.omr th{background:#eceff7;font-weight:800;padding:10px}
+.qpaper table.omr td.qtc{text-align:left}
+.qpaper table.omr td.qn{font-weight:800}
+.qpaper table.omr td.qn::before{counter-increment:q;content:counter(q)}
+.qpaper table.omr tr.mcq{break-inside:avoid}
+.qpaper table.omr tr.gap td{border:0;padding:0;height:12px;background:none}
+.qpaper table.omr tr.ansrow td{border:0;padding:0}
+.qpaper table.omr tr.ansrow .ans{margin:6px 0 0;text-align:left}
+.qpaper.hide-ans table.omr tr.ansrow{display:none}
+.qpaper .qunit{display:inline-block;margin:0 8px 4px 0;padding:0 7px;border:1px solid #999;border-radius:99px;font-size:.72rem;font-weight:700;color:#555}
+.qpaper .bbs{display:flex;justify-content:center;gap:9px}
+.qpaper .bbs.hd i{width:24px;font-style:normal;font-weight:800;font-size:.85rem;text-align:center}
+.qpaper .bub{flex:none;display:block;box-sizing:border-box;width:24px;height:24px;border-radius:50%;border:2px solid #222;background:#fff;cursor:pointer;transition:background .1s}
+.qpaper .bub:hover{background:#dff5ea}
+.qpaper .bub:focus-visible{outline:3px solid #3355ff;outline-offset:2px}
+.qpaper .bub[aria-checked="true"]{background:#0f9d6e;border-color:#064d36}
+.qpaper:not(.hide-ans) .bub[data-ok]{background:#0f9d6e;border-color:#064d36}
+.qpaper:not(.hide-ans) .bub[aria-checked="true"]:not([data-ok]){background:#e04545;border-color:#7a1a1a}
+.fab{position:fixed;top:74px;right:16px;z-index:6;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 32px)}
+.fab .stat{background:#fff;border:1px solid #d5daea;color:#0f1b3d;border-radius:99px;padding:8px 14px;font-weight:700;font-size:.85rem;box-shadow:0 4px 14px rgba(15,27,61,.15)}
+.fab .btn{box-shadow:0 4px 14px rgba(15,27,61,.15);padding:9px 16px}
+@media print{.fab{display:none!important}.qpaper .bub{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .qpaper table.omr{min-width:0;font-size:.78rem}.qpaper table.omr th,.qpaper table.omr td{padding:6px 5px}.qpaper .mcqwrap{overflow:visible}.qpaper table.omr tr.gap td{height:6px}}
+</style>
+<nav class="crumbs noprint"><a href="{% url 'menu' %}">Study options</a><span>/</span><a href="{% url 'qpaper_start' %}">Question paper</a><span>/</span><b>{% if scope == 'book' %}Whole book{% elif scope == 'topic' %}Topic{% else %}Unit{% endif %}</b></nav>
+{% if error %}<div class="card"><div class="err" role="alert"><svg class="i"><use href="#i-alert"/></svg><span>{{ error }}</span></div>
+ <div class="bar"><a class="btn ghost" href="{% url 'qpaper_start' %}">Back</a></div></div>
+{% else %}
+<div class="bar noprint" style="justify-content:center;margin-bottom:14px">
+ <a class="btn ghost" href="{% url 'qpaper_start' %}"><svg class="i"><use href="#i-back"/></svg>Back</a>
+ <a class="btn ghost" href="{% url 'qpaper_make' %}?scope={{ scope }}"><svg class="i"><use href="#i-refresh"/></svg>New paper</a>
+ <button class="btn" type="button" onclick="window.print()"><svg class="i"><use href="#i-print"/></svg>Print</button></div>
+<div class="fab noprint"><span class="stat" id="score">Answered 0 / 0</span>
+ <button class="btn ghost" type="button" id="clr" title="Clear all filled bubbles">Clear</button>
+ <button class="btn" type="button" id="tg"><svg class="i"><use href="#i-eye"/></svg><span>Show answers</span></button></div>
+<p class="note noprint" id="qstatus" style="text-align:center">Your paper is being written. Each part appears below as soon as it is ready (about 5 minutes for the whole paper). Please keep this page open.</p>
+{% if plan.note %}<p class="note noprint" style="text-align:center"><b>Note:</b> {{ plan.note }}</p>{% endif %}
+<article class="paper qpaper hide-ans{% if rtl %} ur{% endif %}" id="ws"{% if rtl %} dir="rtl"{% endif %}>
+ <h1>{{ s.subject }} – Practice question paper</h1>
+ <p class="sub">Class {{ s.class }} · FBISE pattern · {{ plan.title }}</p>
+ <div class="info"><div><span>Name</span>{{ s.name }}</div><div><span>Class</span>{{ s.class }}</div><div><span>Subject</span>{{ s.subject }}</div><div><span>Marks</span>&nbsp;&nbsp;/ {{ total }}</div></div>
+ {% if scope == 'book' %}
+ <details class="blueprint noprint"><summary>Paper plan: how many questions come from each unit</summary>
+  <p class="note">Shared according to {{ plan.basis }}.</p>
+  <div class="bp-wrap"><table class="bp"><thead><tr><th>Unit</th><th>Title</th><th>MCQs</th><th>Short</th><th>Long</th></tr></thead><tbody>
+  {% for u in blueprint %}<tr><td>{{ u.n }}</td><td>{{ u.title|default:"–" }}</td><td>{{ u.mcq }}</td><td>{{ u.short }}</td><td>{{ u.long }}</td></tr>{% endfor %}
+  </tbody></table></div></details>
+ {% endif %}
+ {% for c in sections %}
+ <section class="sec qsec" data-id="{{ c.id }}" data-n="{{ c.n }}" data-auto="1" data-verb="{{ c.verb }}">
+  <h2>{{ c.title }}</h2><p class="qsub">{{ c.sub }}</p>
+  <div class="sec-body qbody"></div>
+  <div class="noprint" style="margin:6px 0 4px"><button class="btn ghost redo" type="button" hidden title="Write this section again with new questions"><svg class="i"><use href="#i-refresh"/></svg>Write this section again</button></div>
+ </section>{% endfor %}
+</article>
+{{ cfg|json_script:"cfg" }}
+{% endif %}{% endblock %}
+{% block scripts %}{% if not error %}{% load static %}
+{% if rtl %}<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">{% endif %}
+<script src="{% static 'core/progress.js' %}"></script>
+<script>
+(function(){
+var w=document.getElementById('ws'),tg=document.getElementById('tg'),sc=document.getElementById('score'),
+    key='sb-bubbles:'+(JSON.parse(document.getElementById('cfg').textContent).pid||location.search||'p'),saved={};
+try{saved=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+function store(){try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}}
+function sync(){var qs=w.querySelectorAll('.mcq');
+ qs.forEach(function(q,n){q.dataset.n=n;var pick=saved[n];
+  q.querySelectorAll('.opt').forEach(function(o){o.setAttribute('aria-checked',String(pick!==undefined&&+o.dataset.i===pick))})});
+ score(qs)}
+function score(qs){qs=qs||w.querySelectorAll('.mcq');var a=0,ok=0;
+ qs.forEach(function(q){var o=q.querySelector('.opt[aria-checked="true"]');if(o){a++;if(o.hasAttribute('data-ok'))ok++}});
+ sc.textContent=w.classList.contains('hide-ans')?'Answered '+a+' / '+qs.length:'Score '+ok+' / '+a+' answered ('+qs.length+' MCQs)'}
+function pick(o){var q=o.closest('.mcq');if(!q)return;var n=q.dataset.n,i=+o.dataset.i;
+ if(saved[n]===i)delete saved[n];else saved[n]=i;store();sync()}
+w.addEventListener('click',function(e){var o=e.target.closest('.opt');if(o)pick(o)});
+w.addEventListener('keydown',function(e){var o=e.target.closest('.opt');if(o&&(e.key===' '||e.key==='Enter')){e.preventDefault();pick(o)}});
+new MutationObserver(function(){clearTimeout(sync.t);sync.t=setTimeout(sync,80)}).observe(w,{childList:true,subtree:true});
+tg.onclick=function(){w.classList.toggle('hide-ans');
+ tg.querySelector('span').textContent=w.classList.contains('hide-ans')?'Show answers':'Hide answers';score()};
+document.getElementById('clr').onclick=function(){if(confirm('Clear all your filled bubbles?')){saved={};store();sync()}};
+sync();
+})();
+document.addEventListener('sec-done',function(){var all=document.querySelectorAll('.qsec'),n=0;
+ all.forEach(function(c){if(c.dataset.done==='1')n++});
+ if(n===all.length)document.getElementById('qstatus').textContent='Your paper is ready. Fill the bubbles, then press Show answers (top right) to check your score, or Print.';});
+</script>{% endif %}{% endblock %}

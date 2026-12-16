@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}{% block content %}
+<nav class="crumbs noprint"><a href="{% url 'menu' %}">Study options</a><span>/</span><b>Question paper</b></nav>
+<div class="doc-head"><div><h1>Question paper</h1>
+ <p>{{ mcq }} MCQs · {{ short }} short questions · {{ long }} long questions · {{ info.total }} marks. Choose what the paper should cover.</p></div>
+ <div class="bar noprint"><a class="btn ghost" href="{% url 'menu' %}"><svg class="i"><use href="#i-back"/></svg>Back</a></div></div>
+{% if not info.has_book %}
+<div class="card"><div class="err" role="alert"><svg class="i"><use href="#i-alert"/></svg><span>The book for this class and subject has not been uploaded yet.</span></div></div>
+{% else %}
+<section class="tools" aria-label="Kind of question paper">
+ {% if info.topic %}<a class="tool n2" href="{% url 'qpaper_make' %}?scope=topic"><span class="ic"><svg class="i"><use href="#i-sheet"/></svg></span>
+  <span><h3>This topic</h3><p>Questions only on <b>{{ info.topic }}</b> from Unit {{ s.chapter }}. Best when the topic is a big one.</p></span><span class="t">about 5 min</span></a>{% endif %}
+ <a class="tool n3" href="{% url 'qpaper_make' %}?scope=unit"><span class="ic"><svg class="i"><use href="#i-sheet"/></svg></span>
+  <span><h3>Whole unit</h3><p>Unit {{ s.chapter }}{% if s.chapter_title %} – {{ s.chapter_title }}{% endif %}: all {{ info.unit_pages }} pages of the unit are used.</p></span><span class="t">about 5 min</span></a>
+ <a class="tool n6" href="{% url 'qpaper_make' %}?scope=book"><span class="ic"><svg class="i"><use href="#i-clock"/></svg></span>
+  <span><h3>Whole book (FBISE pattern)</h3><p>A full paper over all {{ info.n_units }} unit{{ info.n_units|pluralize }} of the book. Every unit gets its share of the questions, in unit order, like a board paper.</p></span><span class="t">about 6 min</span></a>
+</section>
+<p class="note" style="margin-top:18px">The paper is written by the AI from your book, part by part, and appears on the page as it is ready. Answers are hidden until you press <b>Show answers</b>. The paper can be printed. AI work can contain mistakes: check important answers with your teacher.</p>
+{% endif %}{% endblock %}

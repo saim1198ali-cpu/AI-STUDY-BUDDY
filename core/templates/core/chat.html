@@ -1,0 +1,44 @@
+{% extends "core/base.html" %}{% block content %}
+<div class="card chat">
+ <div class="chat-head">
+  <span class="avatar"><svg class="i"><use href="#i-bot"/></svg></span>
+  <div class="grow"><h1>Study Buddy</h1><p>Ask about {{ s.topic }}, other subjects or anything else</p></div>
+  <a class="icon-btn" href="{% url 'chat_reset' %}" title="Clear chat" aria-label="Clear chat"><svg class="i"><use href="#i-trash"/></svg></a>
+  <a class="btn ghost" href="{% url 'menu' %}">Back</a>
+ </div>
+ <div id="log" aria-live="polite">
+  {% if not history %}<div class="msg assistant"><span class="avatar"><svg class="i"><use href="#i-bot"/></svg></span><div class="bubble md"><p>Hi {{ s.name }}! I can explain {{ s.topic }} from your book, help with homework in any subject, or just answer a question. What would you like to know?</p></div></div>{% endif %}
+  {% for m in history %}<div class="msg {{ m.role }}">{% if m.role == 'assistant' %}<span class="avatar"><svg class="i"><use href="#i-bot"/></svg></span><div class="bubble md">{{ m.html|safe }}</div>{% else %}<div class="bubble">{{ m.html }}</div>{% endif %}</div>{% endfor %}
+ </div>
+ {% if not history %}<div class="sugg" id="sugg">
+  <button type="button">Explain {{ s.topic }} in simple words</button><button type="button">Give me a real-life example</button><button type="button">Quiz me with 3 questions</button><button type="button">Why is this important?</button></div>{% endif %}
+ <div class="composer"><textarea id="msg" rows="1" placeholder="Type your question. Press Enter to send." aria-label="Your message" autofocus></textarea>
+  <button class="btn" id="send" type="button" aria-label="Send"><svg class="i"><use href="#i-send"/></svg></button></div>
+</div>{% endblock %}
+{% block scripts %}<script>
+const log=document.getElementById('log'),inp=document.getElementById('msg'),btn=document.getElementById('send');
+const BOT='<span class="avatar"><svg class="i"><use href="#i-bot"/></svg></span>';
+function down(){log.scrollTop=log.scrollHeight}
+function add(role,html,text){const d=document.createElement('div');d.className='msg '+role;
+ if(role==='user'){d.innerHTML='<div class="bubble"></div>';d.firstChild.textContent=text}
+ else{d.innerHTML=BOT+'<div class="bubble md"></div>';d.lastChild.innerHTML=html}
+ log.append(d);down();return d}
+function addCopy(d){const b=d.querySelector('.bubble');const c=document.createElement('button');c.className='copy';c.type='button';c.textContent='Copy answer';
+ c.onclick=()=>navigator.clipboard.writeText(b.innerText).then(()=>{c.textContent='Copied';setTimeout(()=>c.textContent='Copy answer',1500)});b.append(c)}
+log.querySelectorAll('.msg.assistant').forEach((d,i,a)=>{if(d.querySelector('.bubble h1,.bubble h2,.bubble p'))addCopy(d)});down();
+let busy=false;
+async function send(t){t=(t||inp.value).trim();if(!t||busy)return;busy=true;btn.disabled=true;inp.value='';grow();
+ const sg=document.getElementById('sugg');if(sg)sg.remove();
+ add('user','',t);const w=add('assistant','<span class="typing" aria-label="Thinking"><i></i><i></i><i></i></span>');
+ try{const r=await fetch("{% url 'chat_send' %}",{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':'{{ csrf_token }}'},body:JSON.stringify({message:t})});
+  const j=await r.json();
+  if(j.html){w.querySelector('.bubble').innerHTML=j.html;addCopy(w)}
+  else w.querySelector('.bubble').innerHTML='<p><b>Could not get an answer.</b> '+(j.error||'Something went wrong.').replace(/</g,'&lt;')+'</p>';
+ }catch(e){w.querySelector('.bubble').innerHTML='<p><b>No connection.</b> Check your internet and send the message again.</p>'}
+ busy=false;btn.disabled=false;down();inp.focus()}
+function grow(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,150)+'px'}
+inp.addEventListener('input',grow);
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+btn.onclick=()=>send();
+document.querySelectorAll('#sugg button').forEach(b=>b.onclick=()=>send(b.textContent));
+</script>{% endblock %}
